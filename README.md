@@ -1,2 +1,0 @@
-# aical
-AI Calorie Scanner
