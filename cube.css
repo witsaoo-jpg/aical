@@ -4,9 +4,9 @@
  --stage1:#f5f6ff;--stage2:#e0e0ff;--grid:#8075d34a;--glass:#ffffffbd;
 }
 :root.dark{
- color-scheme:dark;--bg:#101123;--panel:#1c1d36;--ink:#f8f7ff;--mute:#bbc0de;--line:#343653;
- --acc:#ae97ff;--tint:#352d60;--red:#ff96a8;--stage1:#292754;--stage2:#191933;
- --grid:#9c8dff40;--glass:#212047cf
+ color-scheme:dark;--bg:#030406;--panel:#0d1017;--ink:#f1f7ff;--mute:#a4afc3;--line:#29313f;
+ --acc:#55efff;--tint:#0a202b;--red:#ff8d9f;--grid:#5acbff54;--glass:#070910e6;
+ --shadow:0 10px 38px #0008,0 0 24px #7851ff0a
 }
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -253,4 +253,94 @@ label.btn{cursor:pointer}
  .stage{min-height:465px}
  .intro{margin:12px 0}
  h1{font-size:34px}
+}
+
+/* Keep the signature at the bottom right, in its own row on small screens. */
+body{display:flex;flex-direction:column}
+body>.band{margin-block:0}
+.workspace,.tsec{padding-bottom:0}
+footer.credit{
+ margin-top:auto;align-self:flex-end;text-align:right;
+ padding:14px max(4vw,env(safe-area-inset-right)) max(14px,env(safe-area-inset-bottom)) 12px;
+ color:var(--mute);font:400 13px/1.4 Rubik,system-ui,sans-serif;letter-spacing:.2px
+}
+.credit strong{color:var(--acc);font-weight:600}
+.credit::before{
+ content:'';display:inline-block;width:32px;height:1px;margin-right:10px;
+ background:linear-gradient(90deg,transparent,var(--acc));vertical-align:middle
+}
+@media(min-width:811px) and (max-height:780px){
+ footer.credit{padding-block:7px max(7px,env(safe-area-inset-bottom));font-size:12px}
+ .intro{margin-block:12px}
+ .panel{padding-block:16px}
+}
+@media(max-width:540px){footer.credit{font-size:12px}}
+
+/* Neon accents are separate from the six physical sticker colors. */
+.dark body{
+ background:radial-gradient(ellipse at 15% 30%,#00d9ff0a,transparent 48%),
+            radial-gradient(ellipse at 94% 66%,#793eff0d,transparent 45%),var(--bg)
+}
+.dark header{background:#050608ee;border-color:#17222b}
+.dark .brand svg{filter:drop-shadow(0 0 8px #43e7ff47)}
+.dark .brand path:nth-child(1){fill:#60f4ff}
+.dark .brand path:nth-child(2){fill:#0b8ed0}
+.dark .brand path:nth-child(3){fill:#6341df}
+.dark .brand path:last-child{stroke:#07131c}
+.dark :is(.brand span,nav button[aria-pressed=true],.now,#turn,.credit strong){
+ text-shadow:0 0 15px #34ecff61
+}
+.dark em{
+ background:linear-gradient(105deg,#73ffff 12%,#50dfff 50%,#ab92ff);
+ background-clip:text;-webkit-background-clip:text;color:transparent;
+ filter:drop-shadow(0 0 11px #41caff52)
+}
+.dark nav button[aria-pressed=true]::after{
+ background:linear-gradient(90deg,#41f7ed,#5bcfff 60%,#997bff);
+ box-shadow:0 0 12px #21deffaf
+}
+.dark :is(h2,.stagebar,.hint,.accent,nav button[aria-pressed=true]) .ic{
+ filter:drop-shadow(0 0 5px #39e7ff5c)
+}
+.dark .stage,.dark .panel,.dark .tsec .card,.dark .pad{
+ border:1px solid transparent;
+ background:linear-gradient(150deg,#10121a,#090b10 75%) padding-box,
+            linear-gradient(135deg,#455363,#1e2433 38%,#292439 72%,#70549e) border-box
+}
+.dark .stage{
+ background:radial-gradient(ellipse at 50% 58%,#0c3346 0%,transparent 53%) padding-box,
+            radial-gradient(ellipse at 50% 95%,#231750 0%,#080c13 52%,#05070b 85%) padding-box,
+            linear-gradient(145deg,#39c1d9,#153344 29%,#1e2331 61%,#7148bf) border-box;
+ box-shadow:0 0 30px #00ccff0d,inset 0 0 35px #00dfff08
+}
+.dark .stage::before{mask-image:radial-gradient(ellipse,#0004 20%,#000 67%,#0003)}
+.dark .orbit{color:#47ecffb8}
+.dark .orbit::before{
+ background:radial-gradient(ellipse,#4cddff72,transparent 45%),
+            radial-gradient(ellipse,#5637ff85,transparent 68%);
+ filter:blur(9px)
+}
+.dark .orbit svg{filter:drop-shadow(0 0 5px #00d9ffb3)}
+.dark .orbit ellipse:first-child{stroke:#9687ff}
+.dark .orbit ellipse:nth-child(2){stroke:#65faff}
+.dark .orbit ellipse:nth-child(3){stroke:#ac84ff}
+.dark .orbit circle{fill:#e6ffff;stroke:#59ffff}
+.dark .hint{color:#c0d8e8}
+.dark .stagebar span,.dark .stagebar .btn{background:#0b141fcf;border-color:#244151}
+.dark .btn:not(.accent,.pri,#play){background-color:#11141d}
+.dark .btn.accent{border-color:#245967;background:#0b222c;box-shadow:inset 0 0 12px #00e5ff09}
+.dark .btn.pri,.dark #play,.dark .chip.cur{
+ background:linear-gradient(105deg,#58ffe5,#42e5ff 52%,#70bdff);
+ color:#03121c;box-shadow:0 0 20px #00ceff35,inset 0 1px 0 #ffffff80;font-weight:700
+}
+.dark .pal button{box-shadow:inset 0 1px 1px #fff5,0 0 13px color-mix(in srgb,var(--color) 22%,transparent)}
+.dark .pal button[aria-pressed=true]{box-shadow:0 0 17px #2af6ff66}
+.dark .net button{box-shadow:inset 0 1px 0 #ffffff45,inset 0 -2px 0 #08132b24}
+.dark #instruction,.dark dialog{border:1px solid #27505e}
+.dark .pad .clock{background:#05080fc9;box-shadow:inset 0 0 25px #16ccff0c}
+.dark .clock b{text-shadow:0 0 24px #2de5ff40}
+.dark .tscr{color:var(--acc)}
+@media(hover:hover){
+ .dark .btn:hover:not(:disabled){border-color:var(--acc);box-shadow:0 0 14px #00e5ff2e;filter:brightness(1.12)}
+ .dark .btn.pri:hover:not(:disabled){box-shadow:0 0 26px #00e5ff66}
 }

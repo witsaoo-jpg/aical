@@ -268,9 +268,9 @@ $('hclose').onclick=()=>$('manual').close();
 function theme(dark){
  document.documentElement.classList.toggle('dark',dark);
  $('theme').setAttribute('aria-label',dark?'โหมดสว่าง':'โหมดมืด');
- document.querySelector('meta[name="theme-color"]').content=dark?'#101123':'#f6f7ff';
+ document.querySelector('meta[name="theme-color"]').content=dark?'#030406':'#f6f7ff';
 }
-try{theme(localStorage.getItem('cubeiq-theme')==='dark')}catch{}
+try{theme(localStorage.getItem('cubeiq-theme')!=='light')}catch{theme(true)}
 $('theme').onclick=()=>{
  const dark=!document.documentElement.classList.contains('dark');theme(dark);
  try{localStorage.setItem('cubeiq-theme',dark?'dark':'light')}catch{}
