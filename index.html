@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ตัวแก้รูบิค</title>
-<meta name="claude:search" content="A Rubik's Cube solver in the browser. Paint the stickers to match a real 3x3 cube or scramble it, press solve, and watch an animated 3D cube play the solution move by move. Colors can also be read automatically from six photos of the cube, one per face, with a draggable 3x3 grid. Includes a speedcubing timer with hold-to-start, optional 15-second inspection, scrambles, best time and averages of 5 and 12. Uses Kociemba's two-phase algorithm and usually finds solutions of about 20 moves. Thai-language interface.">
+<title>CubeIQ · ตัวช่วยแก้รูบิค 3×3</title>
+<meta name="description" content="แก้รูบิค 3×3 ทีละขั้นในภาษาไทย ระบายสีหรือสแกนจากภาพ ดูท่าหมุน 3 มิติและฝึกจับเวลา">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#24262c">
+<meta name="theme-color" content="#f6f7ff">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -15,145 +15,83 @@
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&family=Rubik:wght@500;700;800&display=swap" rel="stylesheet">
-<style>
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#111214);--ink:light-dark(#15161a,#eeeef0);--mute:light-dark(#5d6068,#a3a6ad);--line:light-dark(#e3e3e6,#2b2d33);--panel:light-dark(#f4f4f6,#1a1b1f);--stage:light-dark(#24262c,#18191d);--acc:#d3192b;--s:56px}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 Anuphan,Rubik,system-ui,sans-serif;overflow-x:clip}
-.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
-header{padding-top:max(22px,env(safe-area-inset-top,0px))!important}
-#install[hidden]{display:none}
-header{padding-top:22px;padding-bottom:14px;max-width:1240px;margin:0 auto}
-h1{font:800 clamp(32px,5vw,46px)/1.05 Rubik,Anuphan,sans-serif;margin:0 0 6px;letter-spacing:-.01em}
-header p{margin:0;color:var(--mute);max-width:62ch}
-main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px;max-width:1240px;margin:0 auto;padding-bottom:40px}
-@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
-.stage{background:radial-gradient(120% 90% at 30% 20%,#3a3d45,var(--stage) 70%);border-radius:18px;position:relative;min-height:440px;display:flex;flex-direction:column;overflow:hidden}
-.scene{flex:1;perspective:1100px;display:grid;place-items:center;touch-action:none;cursor:grab;user-select:none;min-height:380px}
-.scene:active{cursor:grabbing}
-.cube{position:relative;width:0;height:0;transform-style:preserve-3d}
-.cb{position:absolute;transform-style:preserve-3d}
-.fc{position:absolute;width:var(--s);height:var(--s);left:calc(var(--s)/-2);top:calc(var(--s)/-2);background:#101114;border-radius:calc(var(--s)*.1);backface-visibility:hidden}
-.fU{transform:rotateX(90deg) translateZ(calc(var(--s)/2))}.fD{transform:rotateX(-90deg) translateZ(calc(var(--s)/2))}
-.fR{transform:rotateY(90deg) translateZ(calc(var(--s)/2))}.fL{transform:rotateY(-90deg) translateZ(calc(var(--s)/2))}
-.fF{transform:translateZ(calc(var(--s)/2))}.fB{transform:rotateY(180deg) translateZ(calc(var(--s)/2))}
-.st{position:absolute;inset:6%;border-radius:16%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),inset 0 2px 0 rgba(255,255,255,.35)}
-.hint{color:#c9cbd1;font-size:14px;padding:0 18px 14px;display:flex;flex-wrap:wrap;gap:4px 16px;justify-content:space-between}
-.now{position:absolute;top:14px;left:18px;font:800 44px/1 Rubik,sans-serif;color:#fff;opacity:.95;pointer-events:none}
-.panel{display:flex;flex-direction:column;gap:18px}
-.card{background:var(--panel);border-radius:16px;padding:18px}
-.card h2{font:700 19px/1.2 Rubik,Anuphan,sans-serif;margin:0 0 10px}
-#status{margin:0 0 12px;color:var(--mute);min-height:1.55em}
-#status.err{color:var(--acc);font-weight:600}
-#status.ok{color:var(--ink);font-weight:600}
-.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px;min-height:40px}
-.chip{font:600 15px/1 Rubik,sans-serif;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:9px;min-width:44px;height:40px;padding:0 8px;cursor:pointer}
-.chip.done{opacity:.4}
-.chip.cur{background:var(--acc);border-color:var(--acc);color:#fff;opacity:1}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-button{font:600 16px/1 Anuphan,Rubik,sans-serif;color:var(--ink)}
-.btn{height:44px;padding:0 16px;border-radius:11px;border:1px solid var(--line);background:var(--bg);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.btn:disabled{opacity:.4;cursor:default}
-.btn.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-.ico{width:44px;padding:0;justify-content:center}
-.ico svg{width:20px;height:20px;fill:currentColor}
-button:focus-visible,input:focus-visible{outline:3px solid #1f5fd6;outline-offset:2px}
-.speed{display:flex;align-items:center;gap:8px;color:var(--mute);font-size:14px;margin-left:auto}
-.speed input{width:110px;accent-color:var(--acc)}
-.pal{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:14px}
-.pal button{height:52px;border-radius:11px;border:2px solid transparent;background:var(--bg);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:13px;color:var(--mute)}
-.pal button i{width:22px;height:22px;border-radius:6px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.15)}
-.pal button[aria-pressed=true]{border-color:var(--ink);color:var(--ink)}
-.net{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:3px;max-width:430px;margin-bottom:14px}
-.net button{aspect-ratio:1;border:0;border-radius:5px;cursor:pointer;padding:0;font:600 11px/1 Anuphan,sans-serif;color:rgba(0,0,0,.55);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14)}
-.net button:disabled{cursor:default}
-.note{font-size:14px;color:var(--mute);margin:10px 0 0}
-input[type=text]{font:16px Rubik,Anuphan,sans-serif;height:44px;border-radius:11px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;flex:1 1 180px}
-dialog{border:0;border-radius:18px;padding:18px;width:min(560px,100vw - 24px);max-height:calc(100% - 24px);background:var(--bg);color:var(--ink);overflow:auto}
-dialog::backdrop{background:rgba(10,11,14,.6)}
-.dh{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}.dh h2{font:700 22px/1.2 Rubik,Anuphan,sans-serif;margin:0}
-.steps{display:flex;gap:6px;margin-bottom:12px}.steps i{flex:1;height:8px;border-radius:4px;background:var(--line)}.steps i.on{outline:2px solid var(--ink);outline-offset:1px}
-.guide{display:flex;gap:14px;align-items:center;margin-bottom:12px}.guide p{margin:0}
-.mini{flex:none;width:58px;height:66px;display:grid;grid-template-rows:8px 1fr;gap:4px}
-.mini b{border-radius:3px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}.mini div{display:grid;grid-template-columns:repeat(3,1fr);gap:2px;background:#101114;padding:3px;border-radius:6px}.mini span{border-radius:2px;background:#5b5e66}
-.cvw{background:var(--panel);border-radius:12px;min-height:220px;display:grid;place-items:center;margin-bottom:12px;overflow:hidden}
-.cvw canvas{display:block;touch-action:none;cursor:move;max-width:100%}
-.cvw p{color:var(--mute);text-align:center;padding:20px;margin:0}
-label.btn{cursor:pointer}
-.tsec{max-width:1240px;margin:0 auto;padding-bottom:48px}
-.tsec>h2{font:800 clamp(28px,4vw,38px)/1.05 Rubik,Anuphan,sans-serif;margin:0 0 14px}
-.tgrid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:22px}
-@media(max-width:860px){.tgrid{grid-template-columns:minmax(0,1fr)}}
-.pad{background:radial-gradient(120% 90% at 30% 20%,#3a3d45,var(--stage) 70%);color:#fff;border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px}
-.tscr{font:600 18px/1.45 Rubik,sans-serif;word-spacing:.2em;min-height:2.9em}
-.clock{flex:1;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer;border-radius:14px;background:rgba(255,255,255,.05);display:grid;place-items:center;min-height:200px;padding:16px;outline-offset:4px}
-.clock b{font:800 clamp(60px,11vw,116px)/1 Rubik,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
-.clock span{font-size:15px;color:#c9cbd1;text-align:center}
-.clock.hold b{color:#ff5a5f}.clock.go b{color:#3ddc84}.clock.insp b{color:#ffd21f}
-.pad .btn{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.16);color:#fff}
-.pad label.chk{display:flex;align-items:center;gap:8px;font-size:15px;color:#e3e4e8;min-height:44px}
-.pad label.chk input{width:20px;height:20px;accent-color:#3ddc84}
-.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
-.stats div{background:var(--bg);border-radius:12px;padding:10px 12px}
-.stats small{display:block;font-size:13px;color:var(--mute)}
-.stats b{font:700 22px/1.2 Rubik,sans-serif;font-variant-numeric:tabular-nums}
-.stats .best b{color:var(--acc)}
-.tlist{max-height:330px;overflow:auto;margin:0;padding:0;list-style:none;border-top:1px solid var(--line)}
-.tlist li{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line);padding:4px 0}
-.tlist .n{width:2.6em;color:var(--mute);font-size:14px}
-.tlist .v{flex:1;font:600 18px Rubik,sans-serif;font-variant-numeric:tabular-nums}
-.tlist button{height:36px;min-width:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:14px}
-.tlist button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
-.empty{color:var(--mute);margin:12px 0 0}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
+<link href="https://fonts.googleapis.com/css2?family=Anuphan:wght@400;600;700&family=Rubik:wght@500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="cube.css">
 </head>
 <body>
-<header class="band">
-  <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1>ตัวแก้รูบิค</h1><button class="btn pri" id="install" hidden>ติดตั้งแอป</button></div>
-  <p>ระบายสีให้ตรงกับลูกบาศก์ของพี่ หรือกดสุ่ม แล้วกด “แก้” เพื่อดูท่าหมุนทีละขั้นบนลูกบาศก์ 3 มิติ</p>
-</header>
-<main class="band">
-  <section class="stage">
-    <div class="now" id="now"></div>
-    <div class="scene" id="scene"><div class="cube" id="cube"></div></div>
-    <div class="hint"><span>ลากเพื่อหมุนมุมมอง · แตะสติกเกอร์เพื่อระบายสี</span><span>ถือให้สีเขียวหันเข้าหาตัว สีขาวอยู่บน</span></div>
-  </section>
-  <section class="panel">
-    <div class="card">
-      <h2>วิธีแก้</h2>
-      <p id="status">กำลังเตรียมตาราง…</p>
-      <div class="chips" id="chips"></div>
-      <div class="row">
-        <button class="btn pri" id="solve">แก้</button>
-        <button class="btn ico" id="first" aria-label="กลับไปเริ่มต้น"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM13 5v14L7 12zM21 5v14l-7-7z"/></svg></button>
+<header><div class="band top">
+  <div class="brand"><svg viewBox="0 0 44 46" aria-hidden="true"><path fill="#8965ff" d="M22 1 42 11 22 21 2 11z"/><path fill="#5935e7" d="M1 14 20.5 24v21L1 34.5z"/><path fill="#372193" d="M23.5 24 43 14v20.5L23.5 45z"/><path fill="none" stroke="white" stroke-width="2.4" d="m11 6 21 11v23M32 6 11 17v23M1 24l21 11 21-11"/></svg>Cube<span>IQ</span></div>
+  <nav><button aria-pressed="true" id="solverTab"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 2.8 7v10L12 22l9.2-5V7L12 2ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>แก้รูบิค</button><button id="timerTab" aria-pressed="false"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 2h6m-3 0v3m6.4 2.5 2-2M12 9v5m8.5-.5a8.5 8.5 0 1 1-17 0 8.5 8.5 0 1 1 17 0Z"/></svg>จับเวลา</button></nav>
+  <div class="actions"><button class="btn" id="install" hidden><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 16v5h16v-5"/></svg><span>ติดตั้งแอป</span></button>
+   <button id="help" aria-label="วิธีใช้งาน"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 22a10 10 0 1 1 0-20 10 10 0 1 1 0 20ZM9.3 9a2.75 2.75 0 1 1 4.4 2.2c-1 .7-1.7 1-1.7 2.5M12 17h.01"/></svg><span>วิธีใช้งาน</span></button>
+   <button id="theme" aria-label="โหมดมืด"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M21 13A9 9 0 1 1 11 3a7.5 7.5 0 0 0 10 10Z"/></svg><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5M16.5 12a4.5 4.5 0 1 1-9 0 4.5 4.5 0 1 1 9 0Z"/></svg></button></div>
+</div></header>
+<main class="band" id="solver">
+ <div class="intro">
+  <div><h1>แก้รูบิค <em>3×3</em></h1><p>ใส่สีให้ตรงกับรูบิคของคุณ หรือสุ่มสีเพื่อทดลองแก้</p></div>
+  <div class="row tools">
+   <button class="btn" id="moves"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5m-3-14-4 18"/></svg>ป้อนท่า</button>
+   <button class="btn" id="reset"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 5v6h6M3.5 11a8.5 8.5 0 1 1 2 7"/></svg>รีเซ็ต</button>
+   <button class="btn accent" id="rand"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3.3-1.3 4.5-3m5-6C16 7 17 6 19 6h2m-3-3 3 3-3 3"/></svg>สุ่มสี</button>
+  </div>
+ </div>
+ <div class="workspace">
+ <section class="stage" id="stage" aria-label="รูบิคสามมิติ">
+  <div class="stagebar"><span><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M12 2 2.8 7v10L12 22l9.2-5V7L12 2ZM3 7l9 5 9-5M12 12v10M7.5 4.5l9 5"/></svg>มุมมอง 3D</span>
+   <button class="btn ico" id="center" aria-label="คืนมุมมองเริ่มต้น" title="คืนมุมมองเริ่มต้น"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-16 0 8 8 0 1 1 16 0ZM12 1v5m0 12v5M1 12h5m12 0h5M12 12h.01"/></svg></button><button class="btn ico" id="expand" aria-label="ขยายมุมมอง" title="ขยายมุมมอง"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m6 0h5v-5"/></svg></button></div>
+  <div class="orbit" aria-hidden="true">
+   <svg viewBox="0 0 600 144" fill="none" stroke="currentColor">
+    <ellipse cx="300" cy="72" rx="294" ry="70" stroke-dasharray="4 6"/>
+    <ellipse cx="300" cy="72" rx="262" ry="60" stroke-width="1.5"/>
+    <ellipse cx="300" cy="72" rx="234" ry="52" opacity=".55"/>
+    <path d="M25 72h28m494 0h28M300 122v12" stroke-width="2"/>
+    <g fill="currentColor"><circle cx="95" cy="109" r="3"/><circle cx="528" cy="42" r="3"/></g>
+   </svg>
+  </div>
+  <div id="now" class="now"></div>
+  <div class="scene" id="scene"><div class="cube" id="cube"></div></div>
+  <div class="hint"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M2 12a10 5 0 1 1 20 0c0 2.2-3 4.3-7 4.8m-5 .1C5 16.5 2 14.5 2 12m5 2 3 3-3 3M12 4v7"/></svg>ลากเพื่อหมุนมุมมอง</div>
+ </section>
+ <section class="panel card">
+  <div id="editor">
+    <div class="dh"><h2><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 3h7v7H3zm11 0h7v7h-7zM3 14h7v7H3zm11 0h7v7h-7z"/></svg>กำหนดสี</h2>
+     <button class="btn ico" id="undo" hidden aria-label="เลิกทำ" title="เลิกทำ"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 5 3 11l6 6M3 11h11q7 0 7 8"/></svg></button>
+     <button class="btn accent" id="scan"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h3l1.5-2.5h5L16 6h3a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2ZM16 12.5a4 4 0 1 1-8 0 4 4 0 1 1 8 0Z"/></svg>สแกนสี</button></div>
+    <p class="note">เลือกสี แล้วแตะช่องบนแผนผังหรือรูบิค 3D</p>
+    <div class="pal" id="pal"></div>
+    <div class="net" id="net"></div>
+  </div>
+  <div id="solution" hidden>
+    <div class="dh"><h2><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4c1.1 6.4 2 7.4 8 9-6 1.4-7 2.5-8 9-1-6.5-2-7.6-8-9 6-1.6 7-2.6 8-9Zm9-3v6m-3-3h6m-3 13v4m-2-2h4"/></svg>วิธีแก้ทีละขั้น</h2><button class="btn" id="back">แก้ไขสี</button></div>
+    <p class="note">ถือด้านสีเขียวเข้าหาตัว ให้สีขาวอยู่บน</p>
+    <div id="instruction"><b id="turn"></b><span id="direction"></span></div>
+    <div class="chips" id="chips"></div>
+    <div class="row controls">
+     <button class="btn ico" id="first" aria-label="กลับไปเริ่มต้น"><svg viewBox="0 0 24 24"><path d="M5 5h2v14H5zM13 5v14L7 12zM21 5v14l-7-7z"/></svg></button>
         <button class="btn ico" id="prev" aria-label="ถอยหนึ่งท่า"><svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM19 5v14L9 12z"/></svg></button>
         <button class="btn ico" id="play" aria-label="เล่น"><svg viewBox="0 0 24 24" id="playico"><path d="M7 5v14l11-7z"/></svg></button>
         <button class="btn ico" id="next" aria-label="ไปหนึ่งท่า"><svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM5 5v14l10-7z"/></svg></button>
         <button class="btn ico" id="last" aria-label="ไปท่าสุดท้าย"><svg viewBox="0 0 24 24"><path d="M17 5h2v14h-2zM3 5v14l7-7zM10 5v14l7-7z"/></svg></button>
-        <label class="speed">ความเร็ว <input type="range" id="speed" min="1" max="10" value="5"></label>
-      </div>
-      <p class="note">R = หมุนหน้าขวาตามเข็มนาฬิกา (มองจากด้านนั้น), R' = ทวนเข็ม, R2 = สองรอบ · U บน, D ล่าง, F หน้า, B หลัง, L ซ้าย</p>
-    </div>
-    <div class="card">
-      <h2>ตั้งค่าลูกบาศก์</h2>
-      <div class="pal" id="pal"></div>
-      <div class="net" id="net"></div>
-      <div class="row" style="margin-bottom:10px">
-        <button class="btn" id="rand">สุ่ม</button>
-        <button class="btn" id="reset">รีเซ็ต</button>
-        <button class="btn" id="scan"><svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor"><path d="M9 4 7.5 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.5L15 4zm3 4.5a4.5 4.5 0 1 1 0 9 4.5 4.5 0 0 1 0-9m0 2a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5"/></svg>ถ่ายรูปอ่านสี</button>
-      </div>
-      <div class="row">
-        <input type="text" id="scr" placeholder="ท่าสลับ เช่น R U R' U' F2" aria-label="ท่าสลับ">
-        <button class="btn" id="apply">ใช้ท่าสลับ</button>
-      </div>
-    </div>
-  </section>
+        </div>
+    <label class="speed">ความเร็ว <input type="range" id="speed" min="1" max="10" value="3"><output id="rate">3</output></label>
+  </div>
+  <p id="status" role="status"></p>
+  <button class="btn pri" id="solve"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M10 4c1.1 6.4 2 7.4 8 9-6 1.4-7 2.5-8 9-1-6.5-2-7.6-8-9 6-1.6 7-2.6 8-9Zm9-3v6m-3-3h6m-3 13v4m-2-2h4"/></svg><span id="solveLabel">หาวิธีแก้</span><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg></button>
+ </section>
+ </div>
 </main>
-<section class="band tsec" id="timer">
+<dialog id="notation" aria-labelledby="mtitle"><div class="dh"><h2 id="mtitle">ป้อนท่าสลับ</h2><button class="btn ico" id="mclose" aria-label="ปิด" title="ปิด"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+<p>เริ่มจากลูกที่เรียงสีแล้ว เว้นวรรคระหว่างท่า เช่น R U R' U'</p>
+<textarea id="scr" rows="3" aria-label="ท่าสลับ" spellcheck="false"></textarea>
+<p id="moveError" role="alert"></p><button class="btn pri" id="apply">ใช้ท่าสลับ</button></dialog>
+<dialog id="manual" aria-labelledby="htitle"><div class="dh"><h2 id="htitle">วิธีใช้งาน CubeIQ</h2><button class="btn ico" id="hclose" aria-label="ปิด" title="ปิด"><svg class="ic" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 6l12 12M6 18 18 6"/></svg></button></div>
+<ol><li><b>ตั้งต้น</b> ถือรูบิคให้ช่องกลางสีขาวอยู่ด้านบน สีเขียวอยู่ด้านหน้า และสีแดงอยู่ด้านขวา</li>
+<li><b>ใส่สี</b> เลือกสีแล้วแตะช่องที่ต้องการ ช่องกลางของแต่ละด้านเปลี่ยนไม่ได้ หรือกด “สแกนสี” เพื่อใช้รูปทั้ง 6 ด้าน แล้วตรวจสีอีกครั้ง ภาพประมวลผลในเครื่อง</li>
+<li><b>หาวิธีแก้</b> กดเล่นหรือใช้ปุ่มลูกศรซ้ายและขวาเพื่อดูทีละท่า แตะรหัสท่าเพื่อย้อนหรือข้ามไปก่อนเริ่มท่านั้น ลากหมุนโมเดลได้โดยไม่เปลี่ยนลำดับท่า</li></ol>
+<h3>สัญลักษณ์การหมุน</h3><p>U บน · D ล่าง · F หน้า · B หลัง · L ซ้าย · R ขวา</p>
+<p>มองตรงเข้าหาด้านที่จะหมุนเสมอ เช่น R หมุนด้านขวาตามเข็ม 90° ส่วน R' หมุนทวนเข็ม 90° และ R2 หมุน 180°</p>
+<p>“รีเซ็ต” คืนสีที่เรียงแล้ว ส่วน “สุ่มสี” สร้างโจทย์ที่แก้ได้</p></dialog>
+<section class="band tsec" id="timer" hidden>
   <h2>จับเวลา</h2>
   <div class="tgrid">
     <div class="pad">
@@ -161,7 +99,7 @@ label.btn{cursor:pointer}
       <div class="clock" id="clock" tabindex="0" role="button" aria-label="ตัวจับเวลา"><div style="display:grid;gap:10px;justify-items:center"><b id="tdisp">0.00</b><span id="thint">กดค้างที่นี่ (หรือกด Space ค้าง) จนเลขเป็นสีเขียว แล้วปล่อยเพื่อเริ่ม · แตะหรือกดปุ่มใดก็ได้เพื่อหยุด</span></div></div>
       <div class="row">
         <button class="btn" id="tnew">สลับใหม่</button>
-        <button class="btn" id="tshow">ดูสลับนี้บนลูกบาศก์</button>
+        <button class="btn" id="tshow">ดูบนรูบิค</button>
         <label class="chk"><input type="checkbox" id="insp"> ดูก่อน 15 วินาที</label>
       </div>
     </div>
@@ -173,7 +111,7 @@ label.btn{cursor:pointer}
         <div><small>จำนวน</small><b id="scnt">0</b></div>
       </div>
       <ol class="tlist" id="tlist"></ol>
-      <p class="empty" id="tempty">ยังไม่มีเวลา ลองจับเวลาครั้งแรกดูครับ</p>
+      <p class="empty" id="tempty">ยังไม่มีสถิติ</p>
       <div class="row" style="margin-top:12px"><button class="btn" id="tclear">ล้างทั้งหมด</button><span class="note" style="margin:0">เวลาเก็บไว้ในเบราว์เซอร์นี้เท่านั้น · เฉลี่ยตัดเวลาดีสุดและแย่สุดออก</span></div>
     </div>
   </div>
@@ -194,320 +132,6 @@ label.btn{cursor:pointer}
   <div class="row"><button class="btn" id="sback">ย้อน</button><button class="btn pri" id="snext" disabled>อ่านหน้านี้</button></div>
 </dialog>
 
-<script id="wsrc" type="text/plain">
-const Z8=[0,0,0,0,0,0,0,0],Z12=[0,0,0,0,0,0,0,0,0,0,0,0];
-const BASIC=[
- [[3,0,1,2,4,5,6,7],Z8,[3,0,1,2,4,5,6,7,8,9,10,11],Z12],
- [[4,1,2,0,7,5,6,3],[2,0,0,1,1,0,0,2],[8,1,2,3,11,5,6,7,4,9,10,0],Z12],
- [[1,5,2,3,0,4,6,7],[1,2,0,0,2,1,0,0],[0,9,2,3,4,8,6,7,1,5,10,11],[0,1,0,0,0,1,0,0,1,1,0,0]],
- [[0,1,2,3,5,6,7,4],Z8,[0,1,2,3,5,6,7,4,8,9,10,11],Z12],
- [[0,2,6,3,4,1,5,7],[0,1,2,0,0,2,1,0],[0,1,10,3,4,5,9,7,8,2,6,11],Z12],
- [[0,1,3,7,4,5,2,6],[0,0,1,2,0,0,2,1],[0,1,2,11,4,5,6,10,8,9,3,7],[0,0,0,1,0,0,0,1,0,0,1,1]]];
-function mul(a,b){const cp=[],co=[],ep=[],eo=[];for(let i=0;i<8;i++){const j=b[0][i];cp[i]=a[0][j];co[i]=(a[1][j]+b[1][i])%3}for(let i=0;i<12;i++){const j=b[2][i];ep[i]=a[2][j];eo[i]=(a[3][j]+b[3][i])%2}return[cp,co,ep,eo]}
-const MV=[];for(let f=0;f<6;f++){let c=BASIC[f];for(let p=0;p<3;p++){MV.push(c);c=mul(c,BASIC[f])}}
-const SOLVED=[[0,1,2,3,4,5,6,7],Z8,[0,1,2,3,4,5,6,7,8,9,10,11],Z12];
-const P2=[0,1,2,9,10,11,4,13,7,16],P2S=new Set(P2);
-function twist(c){let t=0;for(let i=0;i<7;i++)t=t*3+c[1][i];return t}
-function flip(c){let t=0;for(let i=0;i<11;i++)t=t*2+c[3][i];return t}
-function C(n,k){if(k>n||k<0)return 0;let r=1;for(let i=0;i<k;i++)r=r*(n-i)/(i+1);return Math.round(r)}
-function slc(c){let a=0,x=0;for(let j=11;j>=0;j--)if(c[2][j]>=8){a+=C(11-j,x+1);x++}return a}
-function rank(p){let r=0;const n=p.length;for(let i=0;i<n;i++){let k=0;for(let j=i+1;j<n;j++)if(p[j]<p[i])k++;r=r*(n-i)+k}return r}
-const cperm=c=>rank(c[0]),udp=c=>rank(c[2].slice(0,8)),sperm=c=>rank(c[2].slice(8).map(x=>x-8));
-function buildMT(coord,moves,size){const nm=moves.length,t=new Int32Array(size*nm),reps=new Array(size),c0=coord(SOLVED);reps[c0]=SOLVED;const q=[c0];for(let qi=0;qi<q.length;qi++){const c=q[qi],s=reps[c];for(let k=0;k<nm;k++){const ns=mul(s,moves[k]),nc=coord(ns);t[c*nm+k]=nc;if(reps[nc]===undefined){reps[nc]=ns;q.push(nc)}}}return t}
-function buildPrune(m1,n1,m2,n2,nm){const d=new Uint8Array(n1*n2).fill(255);d[0]=0;let fr=[0],depth=0;while(fr.length){const nx=[];for(const i of fr){const a=(i/n2)|0,b=i-a*n2;for(let m=0;m<nm;m++){const j=m1[a*nm+m]*n2+m2[b*nm+m];if(d[j]===255){d[j]=depth+1;nx.push(j)}}}fr=nx;depth++}return d}
-let T=null;
-function build(prog){const m2=P2.map(i=>MV[i]);T={};const jobs=[
- ()=>T.tw=buildMT(twist,MV,2187),()=>T.fl=buildMT(flip,MV,2048),()=>T.sl=buildMT(slc,MV,495),
- ()=>T.cp=buildMT(cperm,m2,40320),()=>T.ud=buildMT(udp,m2,40320),()=>T.sp=buildMT(sperm,m2,24),
- ()=>T.ts=buildPrune(T.tw,2187,T.sl,495,18),()=>T.fs=buildPrune(T.fl,2048,T.sl,495,18),
- ()=>T.cs=buildPrune(T.cp,40320,T.sp,24,10),()=>T.us=buildPrune(T.ud,40320,T.sp,24,10)];
- jobs.forEach((j,i)=>{j();prog&&prog(i+1,jobs.length)})}
-const CF=[[8,9,20],[6,18,38],[0,36,47],[2,45,11],[29,26,15],[27,44,24],[33,53,42],[35,17,51]];
-const EF=[[5,10],[7,19],[3,37],[1,46],[32,16],[28,25],[30,43],[34,52],[23,12],[21,41],[50,39],[48,14]];
-const CC=["URF","UFL","ULB","UBR","DFR","DLF","DBL","DRB"],EC=["UR","UF","UL","UB","DR","DF","DL","DB","FR","FL","BL","BR"];
-function parity(p){let s=0;for(let i=0;i<p.length;i++)for(let j=i+1;j<p.length;j++)if(p[j]<p[i])s^=1;return s}
-function toCube(s){const cp=[],co=[],ep=[],eo=[];
- for(let i=0;i<8;i++){const fl=CF[i];let o=-1;for(let k=0;k<3;k++)if(s[fl[k]]==='U'||s[fl[k]]==='D'){o=k;break}if(o<0)return{err:'corner'};const a=s[fl[(o+1)%3]],b=s[fl[(o+2)%3]];const j=CC.findIndex(c=>c[1]===a&&c[2]===b);if(j<0)return{err:'corner'};cp[i]=j;co[i]=o}
- for(let i=0;i<12;i++){const a=s[EF[i][0]],b=s[EF[i][1]];let j=EC.indexOf(a+b);if(j>=0){ep[i]=j;eo[i]=0}else{j=EC.indexOf(b+a);if(j<0)return{err:'edge'};ep[i]=j;eo[i]=1}}
- if(new Set(cp).size<8)return{err:'corner'};if(new Set(ep).size<12)return{err:'edge'};
- if(co.reduce((x,y)=>x+y)%3)return{err:'twist'};if(eo.reduce((x,y)=>x+y)%2)return{err:'flip'};if(parity(cp)!==parity(ep))return{err:'parity'};
- return{cube:[cp,co,ep,eo]}}
-function solve(cube,timeout){const deadline=Date.now()+timeout,path=[],path2=[],STOP={};let best=null;
- function p2(c,u,s,togo,last){if(togo===0)return c===0&&u===0&&s===0;for(let k=0;k<10;k++){const m=P2[k],f=(m/3)|0;if(f===last||f===last-3)continue;const nc=T.cp[c*10+k],nu=T.ud[u*10+k],ns=T.sp[s*10+k];let h=T.cs[nc*24+ns];const h2=T.us[nu*24+ns];if(h2>h)h=h2;if(h>=togo)continue;path2.push(m);if(p2(nc,nu,ns,togo-1,f))return true;path2.pop()}return false}
- function start2(){if(best&&Date.now()>deadline)throw STOP;const n1=path.length,limit=(best?best.length-1:30)-n1;if(limit<0)return;let c=cube;for(const m of path)c=mul(c,MV[m]);const cc=cperm(c),u=udp(c),s=sperm(c),h=Math.max(T.cs[cc*24+s],T.us[u*24+s]);if(h>limit)return;const last=n1?(path[n1-1]/3|0):-1;for(let d=h;d<=limit;d++){path2.length=0;if(p2(cc,u,s,d,last)){best=path.concat(path2);return}}}
- function p1(tw,fl,sl,togo,last){if(togo===0){if(tw===0&&fl===0&&sl===0&&(last===-1||!P2S.has(path[path.length-1])))start2();return}for(let f=0;f<6;f++){if(f===last||f===last-3)continue;for(let k=0;k<3;k++){const m=f*3+k,a=T.tw[tw*18+m],b=T.fl[fl*18+m],s=T.sl[sl*18+m];let h=T.ts[a*495+s];const h2=T.fs[b*495+s];if(h2>h)h=h2;if(h>=togo)continue;path.push(m);p1(a,b,s,togo-1,f);path.pop()}}}
- const tw=twist(cube),fl=flip(cube),sl=slc(cube);
- try{for(let d=0;d<=30;d++){if(best&&d>=best.length)break;p1(tw,fl,sl,d,-1)}}catch(e){if(e!==STOP)throw e}
- return best}
-if(typeof self!=='undefined'&&typeof self.postMessage==='function'&&typeof window==='undefined'){
- self.onmessage=e=>{const d=e.data;
-  if(d.t==='init'){if(!T)build((i,n)=>self.postMessage({t:'prog',i,n}));self.postMessage({t:'ready'});return}
-  if(d.t==='solve'){if(!T)build();const r=toCube(d.f);if(r.err){self.postMessage({t:'err',code:r.err,id:d.id});return}
-   const t0=Date.now(),moves=solve(r.cube,d.timeout||1500);self.postMessage({t:'sol',moves,ms:Date.now()-t0,id:d.id})}}}
-if(typeof module!=='undefined')module.exports={build,toCube,solve,mul,MV,SOLVED};
-</script>
-
-<script>
-{
-const $=id=>document.getElementById(id);
-const FACES='URFDLB';
-const COL={U:'#f6f6f2',R:'#d3192b',F:'#12a150',D:'#ffd21f',L:'#ff7a12',B:'#1f5fd6'};
-const CNAME={U:'ขาว',R:'แดง',F:'เขียว',D:'เหลือง',L:'ส้ม',B:'น้ำเงิน'};
-const FNAME={U:'บน',R:'ขวา',F:'หน้า',D:'ล่าง',L:'ซ้าย',B:'หลัง'};
-const AX={U:[0,1,0],R:[1,0,0],F:[0,0,1],D:[0,-1,0],L:[-1,0,0],B:[0,0,-1]};
-const MN=[];for(const f of FACES)for(const s of['',"2","'"])MN.push(f+s);
-
-// sticker geometry: index -> position and outward normal (x right, y up, z front)
-const POS=[];
-for(let f=0;f<6;f++)for(let r=0;r<3;r++)for(let c=0;c<3;c++){const F=FACES[f];let p;
- if(F==='U')p=[c-1,1,r-1];else if(F==='R')p=[1,1-r,1-c];else if(F==='F')p=[c-1,1-r,1];
- else if(F==='D')p=[c-1,-1,1-r];else if(F==='L')p=[-1,1-r,c-1];else p=[1-c,1-r,-1];
- POS.push({p,n:AX[F]})}
-const key=(p,n)=>p.join()+'|'+n.join();
-const IDX=new Map(POS.map((o,i)=>[key(o.p,o.n),i]));
-const cross=(a,v)=>[a[1]*v[2]-a[2]*v[1],a[2]*v[0]-a[0]*v[2],a[0]*v[1]-a[1]*v[0]];
-const dot=(a,v)=>a[0]*v[0]+a[1]*v[1]+a[2]*v[2];
-const rot=(v,a)=>{const x=cross(a,v),d=dot(a,v);return[a[0]*d-x[0]+0,a[1]*d-x[1]+0,a[2]*d-x[2]+0]};
-const PERM=[...FACES].map(F=>{const a=AX[F],pm=[...Array(54).keys()];POS.forEach((o,i)=>{if(dot(o.p,a)===1)pm[IDX.get(key(rot(o.p,a),rot(o.n,a)))]=i});return pm});
-const applyMove=(s,m)=>{const pm=PERM[(m/3)|0];for(let t=0;t<=m%3;t++)s=pm.map(i=>s[i]);return s};
-const inv=m=>((m/3)|0)*3+[2,1,0][m%3];
-const SOLVED=[...FACES].flatMap(f=>Array(9).fill(f));
-function parseMoves(t){const out=[];for(let w of t.replace(/[’`]/g,"'").replace(/[(),]/g,' ').split(/\s+/)){if(!w)continue;w=w.replace("2'","2");w=w[0].toUpperCase()+w.slice(1);const i=MN.indexOf(w);if(i<0)throw new Error(w);out.push(i)}return out}
-
-// state
-let cur=SOLVED.slice(),sol=null,pos=0,start=null,paint='U',playing=false,busy=false,rx=-26,ry=-36;
-
-// 3D cube
-const cubeEl=$('cube'),scene=$('scene'),stEls=[],cubies=[];
-for(let x=-1;x<=1;x++)for(let y=-1;y<=1;y++)for(let z=-1;z<=1;z++){if(!x&&!y&&!z)continue;
- const el=document.createElement('div');el.className='cb';
- el.innerHTML=[...FACES].map(F=>{const i=IDX.get(key([x,y,z],AX[F]));return `<div class="fc f${F}">${i===undefined?'':`<span class="st" data-i="${i}"></span>`}</div>`}).join('');
- cubeEl.appendChild(el);const c={p:[x,y,z],el};cubies.push(c);place(c,'')}
-cubeEl.querySelectorAll('.st').forEach(s=>stEls[+s.dataset.i]=s);
-function place(c,pre){const[x,y,z]=c.p;c.el.style.transform=`${pre} translate3d(calc(${x}*var(--s)),calc(${-y}*var(--s)),calc(${z}*var(--s)))`}
-function rotM(a,th){const C=Math.cos(th),S=Math.sin(th),t=1-C,[x,y,z]=a;
- const R=[[C+x*x*t,x*y*t-z*S,x*z*t+y*S],[y*x*t+z*S,C+y*y*t,y*z*t-x*S],[z*x*t-y*S,z*y*t+x*S,C+z*z*t]];
- const f=[1,-1,1],M=R.map((r,i)=>r.map((v,j)=>v*f[i]*f[j]));
- return `matrix3d(${M[0][0]},${M[1][0]},${M[2][0]},0,${M[0][1]},${M[1][1]},${M[2][1]},0,${M[0][2]},${M[1][2]},${M[2][2]},0,0,0,0,1)`}
-function view(){cubeEl.style.transform=`rotateX(${rx}deg) rotateY(${ry}deg)`}
-function size(){const r=scene.getBoundingClientRect();document.documentElement.style.setProperty('--s',Math.max(34,Math.min(92,Math.min(r.width,r.height)/5.6))+'px')}
-const ro=new ResizeObserver(size);ro.observe(scene);view();
-
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const dur=()=>reduce?0:900/(+$('speed').value)+60;
-function animate(m){return new Promise(res=>{
- const a=AX[FACES[(m/3)|0]],q=[1,2,-1][m%3],layer=cubies.filter(c=>dot(c.p,a)===1),ms=dur()*(q===2?1.4:1),t0=performance.now();
- $('now').textContent=MN[m];
- const step=now=>{const t=ms?Math.min(1,(now-t0)/ms):1,e=t<.5?2*t*t:1-((-2*t+2)**2)/2;
-  layer.forEach(c=>place(c,t<1?rotM(a,-q*Math.PI/2*e):''));
-  if(t<1)requestAnimationFrame(step);else{cur=applyMove(cur,m);render();res()}};
- requestAnimationFrame(step)})}
-
-// net editor + palette
-const NETPOS={U:[3,0],L:[0,3],F:[3,3],R:[6,3],B:[9,3],D:[3,6]};
-$('net').innerHTML=[...FACES].map((F,f)=>Array.from({length:9},(_,k)=>{const i=f*9+k,[c0,r0]=NETPOS[F];
- return `<button data-i="${i}" style="grid-column:${c0+k%3+1};grid-row:${r0+((k/3)|0)+1}" ${k===4?'disabled':''} aria-label="${FNAME[F]} ช่อง ${k+1}">${k===4?FNAME[F]:''}</button>`}).join('')).join('');
-const netEls=[...$('net').querySelectorAll('button')];
-$('pal').innerHTML=[...FACES].map(F=>`<button data-c="${F}" aria-pressed="${F===paint}"><i style="background:${COL[F]}"></i>${CNAME[F]}</button>`).join('');
-$('pal').onclick=e=>{const b=e.target.closest('button');if(!b)return;paint=b.dataset.c;$('pal').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))};
-function setSticker(i){if(i%9===4||busy)return;stop();cur[i]=paint;clearSol();render()}
-$('net').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)setSticker(+b.dataset.i)};
-
-function render(){
- cur.forEach((f,i)=>{stEls[i].style.background=COL[f];netEls[i].style.background=COL[f]});
- const ch=$('chips');
- if(!sol){ch.innerHTML=''}else{ch.innerHTML=sol.map((m,i)=>`<button class="chip ${i<pos?'done':''} ${i===pos?'cur':''}" data-k="${i}">${MN[m]}</button>`).join('')}
- const has=!!sol&&sol.length>0;
- $('first').disabled=$('prev').disabled=!has||pos===0;
- $('next').disabled=$('last').disabled=$('play').disabled=!has||pos>=sol.length;
- $('playico').innerHTML=playing?'<path d="M6 5h4v14H6zM14 5h4v14h-4z"/>':'<path d="M7 5v14l11-7z"/>';
- $('play').setAttribute('aria-label',playing?'หยุด':'เล่น');
- if(sol&&pos>=sol.length&&sol.length)setStatus(`เสร็จแล้ว! ใช้ทั้งหมด ${sol.length} ท่า`,'ok');
- else if(sol&&sol.length)setStatus(`ท่าที่ ${pos} จาก ${sol.length}`,'ok');
- snap()}
-function setStatus(t,c=''){const s=$('status');s.textContent=t;s.className=c}
-function clearSol(){sol=null;pos=0;start=null;$('now').textContent=''}
-
-// solver worker
-const ERR={corner:'มีมุมที่สีไม่ถูกต้อง ลองตรวจสีของมุมอีกที',edge:'มีขอบที่สีไม่ถูกต้อง ลองตรวจสีของขอบอีกที',twist:'มีมุมบิดอยู่ ลูกบาศก์แบบนี้แก้ไม่ได้ (อาจระบายสีผิด)',flip:'มีขอบกลับด้านอยู่ ลูกบาศก์แบบนี้แก้ไม่ได้ (อาจระบายสีผิด)',parity:'มีสองชิ้นสลับกันอยู่ ลูกบาศก์แบบนี้แก้ไม่ได้ (อาจระบายสีผิด)'};
-let worker=null,ready=false,reqId=0,pending=null;
-try{worker=new Worker(URL.createObjectURL(new Blob([$('wsrc').textContent],{type:'text/javascript'})));
- worker.onmessage=e=>{const d=e.data;
-  if(d.t==='prog'){if(!sol)setStatus(`กำลังเตรียมตาราง… ${Math.round(d.i/d.n*100)}%`)}
-  else if(d.t==='ready'){ready=true;$('solve').disabled=false;if(!sol)setStatus('พร้อมแล้ว ระบายสีหรือกดสุ่ม แล้วกด “แก้”');if(pending){const p=pending;pending=null;p()}}
-  else if(d.id===reqId){$('solve').disabled=false;
-   if(d.t==='err'){setStatus(ERR[d.code],'err');return}
-   if(!d.moves){setStatus('หาวิธีแก้ไม่เจอ','err');return}
-   sol=d.moves;pos=0;start=cur.slice();
-   if(!sol.length){setStatus('ลูกบาศก์แก้เสร็จอยู่แล้ว','ok');render();return}
-   render();setStatus(`ได้วิธีแก้ ${sol.length} ท่า (คิด ${(d.ms/1000).toFixed(1)} วินาที) กด ▶ เพื่อดู`,'ok')}};
- worker.postMessage({t:'init'});$('solve').disabled=true}
-catch(e){setStatus('เบราว์เซอร์นี้เปิดตัวคำนวณไม่ได้','err')}
-
-function doSolve(){if(busy)return;stop();
- for(const F of FACES){const n=cur.filter(x=>x===F).length;if(n!==9){setStatus(`สี${CNAME[F]}มี ${n} ช่อง (ต้องมี 9 ช่อง)`,'err');return}}
- if(!ready){pending=doSolve;setStatus('กำลังเตรียมตาราง… เดี๋ยวแก้ให้ทันที');return}
- clearSol();render();setStatus('กำลังคิดหาวิธีแก้…');$('solve').disabled=true;
- worker.postMessage({t:'solve',f:cur.join(''),id:++reqId,timeout:1500})}
-$('solve').onclick=doSolve;
-
-async function play(){if(!sol||playing)return;playing=true;render();
- while(playing&&pos<sol.length){busy=true;await animate(sol[pos]);busy=false;pos++;render()}
- playing=false;render()}
-function stop(){playing=false}
-$('play').onclick=()=>playing?(stop(),render()):play();
-$('next').onclick=async()=>{if(busy||!sol||pos>=sol.length)return;stop();busy=true;await animate(sol[pos]);busy=false;pos++;render()};
-$('prev').onclick=async()=>{if(busy||!sol||!pos)return;stop();busy=true;await animate(inv(sol[pos-1]));busy=false;pos--;render()};
-function jump(k){if(busy||!sol)return;stop();let s=start.slice();for(let i=0;i<k;i++)s=applyMove(s,sol[i]);cur=s;pos=k;$('now').textContent=k?MN[sol[k-1]]:'';render()}
-$('first').onclick=()=>jump(0);$('last').onclick=()=>jump(sol.length);
-$('chips').onclick=e=>{const b=e.target.closest('.chip');if(b)jump(+b.dataset.k)};
-
-function setCube(s){if(busy)return;stop();cur=s;clearSol();render();if(ready)setStatus('กด “แก้” เพื่อหาวิธีแก้')}
-$('reset').onclick=()=>{$('scr').value='';setCube(SOLVED.slice())};
-$('rand').onclick=()=>{const mv=[];let last=-1;while(mv.length<22){const m=Math.floor(Math.random()*18);if(((m/3)|0)===last)continue;mv.push(m);last=(m/3)|0}
- $('scr').value=mv.map(m=>MN[m]).join(' ');setCube(mv.reduce(applyMove,SOLVED.slice()))};
-function applyScr(){try{const mv=parseMoves($('scr').value);setCube(mv.reduce(applyMove,SOLVED.slice()))}catch(e){setStatus(`ไม่รู้จักท่า “${e.message}”`,'err')}}
-$('apply').onclick=applyScr;$('scr').onkeydown=e=>{if(e.key==='Enter')applyScr()};
-
-
-// ---- scan from photos
-const ORDER=['F','R','B','L','U','D'],TOPF={U:'B',R:'U',F:'U',D:'F',L:'U',B:'U'};
-const PRIOR={U:[225,225,220],R:[185,30,40],F:[25,145,75],D:[225,205,35],L:[235,105,30],B:[30,75,180]};
-function lab(c){const f=v=>{v/=255;return v>.04045?((v+.055)/1.055)**2.4:v/12.92},[r,g,b]=c.map(f);
- let x=(r*.4124+g*.3576+b*.1805)/.95047,y=r*.2126+g*.7152+b*.0722,z=(r*.0193+g*.1192+b*.9505)/1.08883;
- const h=t=>t>.008856?Math.cbrt(t):7.787*t+16/116;x=h(x);y=h(y);z=h(z);return[116*y-16,500*(x-y),200*(y-z)]}
-const dist=(a,b)=>Math.hypot((a[0]-b[0])*.5,a[1]-b[1],a[2]-b[2]);
-let sc={k:0,smp:{}},src=null,box=null;
-const cv=$('cv'),dlg=$('dlg');
-function refs(cur9){const R={};for(const F of FACES){R[F]=lab(sc.smp[F]?sc.smp[F][4]:PRIOR[F])}if(cur9)R[ORDER[sc.k]]=lab(cur9[4]);return R}
-function nearest(c,R){let b=null,bd=1e9;const l=lab(c);for(const F of FACES){const d=dist(l,R[F]);if(d<bd){bd=d;b=F}}return b}
-function scanStep(){const F=ORDER[sc.k],T=TOPF[F];
- $('steps').innerHTML=ORDER.map((f,i)=>`<i class="${i===sc.k?'on':''}" style="${i<sc.k||i===sc.k?`background:${COL[f]}`:''}"></i>`).join('');
- $('mini').innerHTML=`<b style="background:${COL[T]}"></b><div>${Array.from({length:9},(_,i)=>`<span style="${i===4?`background:${COL[F]}`:''}"></span>`).join('')}</div>`;
- $('ginst').innerHTML=`หน้า ${sc.k+1} จาก 6: หัน<b>หน้าสี${CNAME[F]}</b>เข้ากล้อง ให้ด้าน<b>สี${CNAME[T]}</b>อยู่ด้านบนของภาพ`;
- src=null;$('cv').hidden=true;$('cvp').hidden=false;$('snext').disabled=$('rotate').disabled=$('bsize').disabled=true;
- $('snext').textContent=sc.k===5?'อ่านหน้าสุดท้ายแล้วใช้สี':'อ่านหน้านี้';$('sback').disabled=sc.k===0;$('fcam').value=$('fpick').value=''}
-function openScan(){if(busy)return;stop();sc={k:0,smp:{}};dlg.showModal();scanStep()}
-function loadFile(f){if(!f)return;const url=URL.createObjectURL(f),im=new Image();
- im.onload=()=>{const k=Math.min(1,900/Math.max(im.naturalWidth,im.naturalHeight)),c=document.createElement('canvas');c.width=Math.round(im.naturalWidth*k);c.height=Math.round(im.naturalHeight*k);c.getContext('2d',{willReadFrequently:true}).drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(url);setSrc(c)};
- im.onerror=()=>{$('cvp').textContent='เปิดรูปนี้ไม่ได้ ลองรูปอื่น';URL.revokeObjectURL(url)};im.src=url}
-function setSrc(c){src=c;box={x:c.width/2,y:c.height/2,s:Math.min(c.width,c.height)*.7};$('bsize').value=70;
- $('cv').hidden=false;$('cvp').hidden=true;$('snext').disabled=$('rotate').disabled=$('bsize').disabled=false;drawScan()}
-function clampBox(){const m=Math.min(src.width,src.height);box.s=Math.max(m*.12,Math.min(m,box.s));box.x=Math.max(box.s/2,Math.min(src.width-box.s/2,box.x));box.y=Math.max(box.s/2,Math.min(src.height-box.s/2,box.y))}
-function sample(){const S=Math.round(box.s),x0=Math.round(box.x-box.s/2),y0=Math.round(box.y-box.s/2),d=src.getContext('2d',{willReadFrequently:true}).getImageData(x0,y0,S,S).data,cs=S/3,out=[];
- for(let r=0;r<3;r++)for(let c=0;c<3;c++){const px=[];const a=Math.round(c*cs+cs*.28),b=Math.round(c*cs+cs*.72),u=Math.round(r*cs+cs*.28),w=Math.round(r*cs+cs*.72);
-  for(let y=u;y<w;y+=2)for(let x=a;x<b;x+=2){const i=(y*S+x)*4;px.push([d[i],d[i+1],d[i+2]])}
-  px.sort((p,q)=>(p[0]+p[1]+p[2])-(q[0]+q[1]+q[2]));const lo=Math.floor(px.length*.15),hi=Math.ceil(px.length*.85),mid=px.slice(lo,hi);
-  out.push([0,1,2].map(k=>mid.reduce((t,p)=>t+p[k],0)/mid.length))}
- return out}
-function drawScan(){if(!src)return;const W=$('cvw').clientWidth,H=Math.min(innerHeight*.55,520),k=Math.min(W/src.width,H/src.height),dpr=devicePixelRatio||1;
- cv.style.width=src.width*k+'px';cv.style.height=src.height*k+'px';cv.width=Math.round(src.width*k*dpr);cv.height=Math.round(src.height*k*dpr);
- const g=cv.getContext('2d'),z=k*dpr;g.setTransform(1,0,0,1,0,0);g.drawImage(src,0,0,cv.width,cv.height);g.setTransform(z,0,0,z,0,0);
- const{x,y,s}=box,x0=x-s/2,y0=y-s/2;g.fillStyle='rgba(0,0,0,.5)';g.beginPath();g.rect(0,0,src.width,src.height);g.rect(x0+s,y0,-s,s);g.fill('evenodd');
- g.strokeStyle='#fff';g.lineWidth=2/k;for(let i=0;i<=3;i++){g.beginPath();g.moveTo(x0+s*i/3,y0);g.lineTo(x0+s*i/3,y0+s);g.stroke();g.beginPath();g.moveTo(x0,y0+s*i/3);g.lineTo(x0+s,y0+s*i/3);g.stroke()}
- g.fillStyle='#fff';g.fillRect(x0+s-12/k,y0+s-12/k,14/k,14/k);
- const smp=sample(),R=refs(smp);smp.forEach((c,i)=>{const F=i===4?ORDER[sc.k]:nearest(c,R),cx=x0+s/6+(i%3)*s/3,cy=y0+s/6+((i/3)|0)*s/3;
-  g.beginPath();g.arc(cx,cy,s/15,0,7);g.fillStyle=COL[F];g.fill();g.lineWidth=3/k;g.strokeStyle='#101114';g.stroke()})}
-let sd=null;
-const imgPt=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*src.width/r.width,(e.clientY-r.top)*src.height/r.height,src.width/r.width]};
-cv.onpointerdown=e=>{if(!src)return;const[x,y,u]=imgPt(e),bx=box.x+box.s/2,by=box.y+box.s/2;cv.setPointerCapture(e.pointerId);
- if(Math.abs(x-bx)<28*u&&Math.abs(y-by)<28*u)sd={m:'r'};else{if(Math.abs(x-box.x)>box.s/2||Math.abs(y-box.y)>box.s/2){box.x=x;box.y=y;clampBox();drawScan()}sd={m:'m',x,y,bx:box.x,by:box.y}}};
-cv.onpointermove=e=>{if(!sd)return;const[x,y]=imgPt(e);if(sd.m==='m'){box.x=sd.bx+x-sd.x;box.y=sd.by+y-sd.y}else{const x0=box.x-box.s/2,y0=box.y-box.s/2;box.s=Math.max(x-x0,y-y0,20);box.x=x0+box.s/2;box.y=y0+box.s/2}
- clampBox();$('bsize').value=Math.round(box.s/Math.min(src.width,src.height)*100);drawScan()};
-cv.onpointerup=cv.onpointercancel=()=>sd=null;
-$('bsize').oninput=e=>{if(!src)return;box.s=e.target.value/100*Math.min(src.width,src.height);clampBox();drawScan()};
-$('rotate').onclick=()=>{if(!src)return;const c=document.createElement('canvas');c.width=src.height;c.height=src.width;const g=c.getContext('2d',{willReadFrequently:true});g.translate(c.width,0);g.rotate(Math.PI/2);g.drawImage(src,0,0);setSrc(c)};
-$('fcam').onchange=e=>loadFile(e.target.files[0]);$('fpick').onchange=e=>loadFile(e.target.files[0]);
-$('scan').onclick=openScan;$('dclose').onclick=()=>dlg.close();
-$('sback').onclick=()=>{if(sc.k>0){sc.k--;delete sc.smp[ORDER[sc.k]];scanStep()}};
-$('snext').onclick=()=>{if(!src)return;sc.smp[ORDER[sc.k]]=sample();if(sc.k<5){sc.k++;scanStep()}else finishScan()};
-const sro=new ResizeObserver(()=>drawScan());sro.observe($('cvw'));
-function finishScan(){const R={},all=[];for(const F of FACES)R[F]=lab(sc.smp[F][4]);
- const out=SOLVED.slice(),cnt=Object.fromEntries([...FACES].map(F=>[F,1])),pairs=[];
- FACES.split('').forEach((F,f)=>sc.smp[F].forEach((c,i)=>{if(i===4)return;const l=lab(c);for(const G of FACES)pairs.push([dist(l,R[G]),f*9+i,G])}));
- pairs.sort((a,b)=>a[0]-b[0]);const done=new Set();
- for(const[,i,G]of pairs){if(done.has(i)||cnt[G]>=9)continue;out[i]=G;cnt[G]++;done.add(i)}
- dlg.close();$('scr').value='';setCube(out);setStatus('อ่านสีแล้ว ตรวจกับลูกบาศก์จริงอีกที (แก้สีที่ผิดได้ในแผนผัง) แล้วกด “แก้”','ok')}
-
-
-// ---- timer
-const TK='rubik-times-v1';
-let times=[];try{times=JSON.parse(localStorage.getItem(TK)||'[]');if(!Array.isArray(times))times=[]}catch(e){times=[]}
-try{$('insp').checked=localStorage.getItem(TK+'-insp')==='1'}catch(e){}
-$('insp').onchange=()=>{$('insp').blur();try{localStorage.setItem(TK+'-insp',$('insp').checked?'1':'0')}catch(e){}};
-const saveT=()=>{try{localStorage.setItem(TK,JSON.stringify(times))}catch(e){}};
-let tst='idle',t0=0,holdT=null,ins0=0,raf=0,tscr='',insPen=0;
-const val=x=>x.p==='dnf'?Infinity:x.t+(x.p||0);
-const fmt=ms=>{if(ms===Infinity)return'DNF';if(ms==null)return'–';const c=Math.floor(ms/10),sec=Math.floor(c/100),m=Math.floor(sec/60),r=(c%100+'').padStart(2,'0');return m?`${m}:${(sec%60+'').padStart(2,'0')}.${r}`:`${sec}.${r}`};
-function aoN(n){if(times.length<n)return null;const v=times.slice(-n).map(val).sort((a,b)=>a-b).slice(1,-1);return v.includes(Infinity)?Infinity:v.reduce((a,b)=>a+b,0)/v.length}
-function newScr(){const mv=[];let last=-1,prev=-1;while(mv.length<20){const m=Math.floor(Math.random()*18),f=(m/3)|0;if(f===last||(f%3===last%3&&f===prev))continue;mv.push(m);prev=last;last=f}tscr=mv.map(m=>MN[m]).join(' ');$('tscr').textContent=tscr}
-function tRender(){const L=times.length;$('scnt').textContent=L;
- $('sbest').textContent=L?fmt(Math.min(...times.map(val))):'–';$('sao5').textContent=fmt(aoN(5));$('sao12').textContent=fmt(aoN(12));
- $('tempty').hidden=L>0;
- $('tlist').innerHTML=times.map((x,i)=>`<li><span class="n">${i+1}.</span><span class="v">${fmt(val(x))}${x.p===2000?' <small>(+2)</small>':''}</span><button data-a="p2" data-i="${i}" aria-pressed="${x.p===2000}">+2</button><button data-a="dnf" data-i="${i}" aria-pressed="${x.p==='dnf'}">DNF</button><button data-a="del" data-i="${i}" aria-label="ลบเวลาที่ ${i+1}">ลบ</button></li>`).reverse().join('')}
-$('tlist').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i,x=times[i];if(!x)return;
- if(b.dataset.a==='del')times.splice(i,1);else if(b.dataset.a==='p2')x.p=x.p===2000?0:2000;else x.p=x.p==='dnf'?0:'dnf';saveT();tRender();if(i===times.length-1||b.dataset.a==='del')$('tdisp').textContent=times.length?fmt(val(times[times.length-1])):'0.00'};
-let confirmClear=false;
-$('tclear').onclick=()=>{if(!times.length)return;if(!confirmClear){confirmClear=true;$('tclear').textContent='กดอีกครั้งเพื่อยืนยัน';setTimeout(()=>{confirmClear=false;$('tclear').textContent='ล้างทั้งหมด'},3000);return}
- confirmClear=false;$('tclear').textContent='ล้างทั้งหมด';times=[];saveT();tRender();$('tdisp').textContent='0.00'};
-$('tnew').onclick=()=>{if(tst==='idle')newScr()};
-$('tshow').onclick=()=>{if(tst!=='idle')return;$('scr').value=tscr;applyScr();scene.scrollIntoView({behavior:reduce?'auto':'smooth',block:'center'})};
-const clk=$('clock'),cls=c=>{clk.className='clock '+c};
-function tick(){const d=$('tdisp');
- if(tst==='run')d.textContent=fmt(performance.now()-t0);
- else if(tst==='insp'||tst==='ihold'||tst==='iready'){const left=15-Math.floor((performance.now()-ins0)/1000);d.textContent=left>0?left:(left>-2?'+2':'DNF')}
- if(['run','insp','ihold','iready'].includes(tst))raf=requestAnimationFrame(tick)}
-function press(){
- if(tst==='run'){const t=performance.now()-t0;cancelAnimationFrame(raf);tst='stopped';cls('');
-  times.push({t:Math.round(t),p:insPen,s:tscr,d:Date.now()});saveT();tRender();$('tdisp').textContent=fmt(val(times[times.length-1]));newScr();return}
- if(tst==='idle'||tst==='insp'){const wasI=tst==='insp';tst=wasI?'ihold':'hold';cls('hold');
-  holdT=setTimeout(()=>{if(tst==='hold'||tst==='ihold'){tst=wasI?'iready':'ready';cls('go');if(!wasI)$('tdisp').textContent='0.00'}},350)}}
-function release(){
- clearTimeout(holdT);
- if(tst==='stopped'){tst='idle';return}
- if(tst==='ready'||tst==='iready'){
-  if(tst==='iready'){const over=(performance.now()-ins0)/1000-15;insPen=over>2?'dnf':over>0?2000:0}else insPen=0;
-  cancelAnimationFrame(raf);tst='run';cls('');t0=performance.now();raf=requestAnimationFrame(tick);return}
- if(tst==='hold'){if($('insp').checked){tst='insp';ins0=performance.now();cls('insp');raf=requestAnimationFrame(tick)}else{tst='idle';cls('')}return}
- if(tst==='ihold'){tst='insp';cls('insp')}}
-clk.onpointerdown=e=>{e.preventDefault();press()};
-addEventListener('pointerup',()=>{if(tst!=='idle'&&tst!=='run'&&tst!=='insp')release()});
-addEventListener('pointerdown',e=>{if(tst==='run'&&!clk.contains(e.target))press()},true);
-const timing=()=>tst!=='idle';
-addEventListener('keydown',e=>{if(dlg.open)return;
- if(tst==='run'){e.preventDefault();press();return}
- if(e.code!=='Space'||e.target.type==='text')return;
- e.preventDefault();if(!e.repeat)press()},true);
-addEventListener('keyup',e=>{if(dlg.open)return;if(e.code==='Space'&&e.target.type!=='text'){e.preventDefault();release()}else if(tst==='stopped')tst='idle'},true);
-newScr();tRender();if(times.length)$('tdisp').textContent=fmt(val(times[times.length-1]));
-
-// drag to orbit, tap to paint
-let drag=null;
-scene.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,rx,ry,moved:false,t:e.target};scene.setPointerCapture(e.pointerId)};
-scene.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)drag.moved=true;
- if(drag.moved){ry=drag.ry+dx*.45;rx=Math.max(-85,Math.min(85,drag.rx-dy*.45));view()}};
-scene.onpointerup=()=>{if(drag&&!drag.moved&&drag.t.classList.contains('st'))setSticker(+drag.t.dataset.i);drag=null};
-scene.onpointercancel=()=>drag=null;
-
-addEventListener('keydown',e=>{if(e.target.tagName==='INPUT'||tst!=='idle'||dlg.open)return;
- if(e.key==='ArrowRight')$('next').click();else if(e.key==='ArrowLeft')$('prev').click()});
-
-// keep state across page reloads
-function snap(){window.claude?.hot?.snapshot?.(()=>({cur:cur.join(''),sol,pos,start:start&&start.join(''),scr:$('scr').value}))}
-function boot(d){if(d&&typeof d.cur==='string'&&d.cur.length===54){cur=[...d.cur];if(Array.isArray(d.sol)&&typeof d.start==='string'){sol=d.sol;pos=d.pos|0;start=[...d.start]}$('scr').value=d.scr||''}
- else{const mv=parseMoves("F2 U' R2 B L' D2 R U2 F' L2 D B2 R' U F2 L D' B U' R2");$('scr').value=mv.map(m=>MN[m]).join(' ');cur=mv.reduce(applyMove,SOLVED.slice())}
- render()}
-window.claude?.hot?.ready?window.claude.hot.ready(boot):boot(window.claude?.hot?.data??null);
-}
-</script>
-<script>
-{
-if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-let ev=null;const b=document.getElementById('install');
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;b.hidden=false});
-b.onclick=async()=>{if(!ev)return;ev.prompt();await ev.userChoice.catch(()=>{});ev=null;b.hidden=true};
-addEventListener('appinstalled',()=>{b.hidden=true});
-}
-</script>
+<script src="app.js"></script>
 </body>
 </html>
