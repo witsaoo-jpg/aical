@@ -1,5 +1,5 @@
 // Keep the page and its scripts together as one offline version.
-const VERSION = 'aical-cubeiq-v2';
+const VERSION = 'aical-cubeiq-v3';
 const SHELL = ['index.html', 'cube.css', 'app.js', 'solver.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png'];
 self.addEventListener('install', event => {
